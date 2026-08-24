@@ -1,0 +1,18 @@
+{
+  "id": "radicador_fomag",
+  "name": "Radicador FOMAG",
+  "description": "Radica facturas en la plataforma FOMAG",
+  "version": "1.0.0",
+  "author": "Bayron Rosero",
+  "category": "RIPS",
+  "entrypoint": "plugin:RadicadorFomag",
+  "inputs": [
+    {
+      "name": "excel",
+      "type": "file",
+      "extensions": [
+        ".xlsx"
+      ]
+    }
+  ]
+}
