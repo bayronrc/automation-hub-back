@@ -1,0 +1,24 @@
+{
+  "id": "csv_summary",
+  "name": "CSV Summary Analyzer",
+  "description": "Parses CSV content or files and computes row counts, headers, and missing value metrics.",
+  "version": "1.0.0",
+  "author": "Bayron Rosero",
+  "category": "Data",
+  "entrypoint": "plugin:CsvSummaryPlugin",
+  "inputs": [
+    {
+      "name": "csv_text",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "csv_file",
+      "type": "file",
+      "extensions": [
+        ".csv"
+      ],
+      "required": false
+    }
+  ]
+}

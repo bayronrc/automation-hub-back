@@ -1,23 +1,35 @@
 [project]
 name = "automation-hub-back"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "Modular Python automation engine with auto-discovered plugins, manifest-driven registry, FastAPI execution layer, and ADRs"
 readme = "README.md"
 authors = [
-    { name = "Bayron", email = "ryshen98@outlook.com" }
+    { name = "Bayron Rosero", email = "ryshen98@outlook.com" }
 ]
-requires-python = ">=3.13"
+requires-python = ">=3.11"
 dependencies = [
-    "fastapi>=0.141.1",
-    "uvicorn>=0.52.1",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
 ]
 
-[project.scripts]
-automation-hub-back = "automation_hub_back:main"
-
-[build-system]
-requires = ["uv_build>=0.12.1,<0.13.0"]
-build-backend = "uv_build"
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "httpx>=0.28.0",
+    "ruff>=0.8.0",
+]
 
 [tool.uv]
 package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]

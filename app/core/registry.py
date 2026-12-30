@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from app.schemas.plugin import PluginManifest, RegisteredPlugin
 
 

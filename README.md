@@ -1,41 +1,104 @@
 # Automation Hub Backend
 
-Backend modular para cargar, registrar y ejecutar plugins de automatizacion.
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)
+![Architecture](https://img.shields.io/badge/Architecture-Plugin_Engine-6f42c1)
 
-## Documentacion
+Modular Python automation engine that discovers, registers, and executes manifest-driven plugins — exposed through a thin FastAPI HTTP layer.
 
-- [ARCHITECTURE.md](ARCHITECTURE.md)
-- [PLUGINS.md](PLUGINS.md)
-- [DEVELOPMENT.md](DEVELOPMENT.md)
+New automations are added by dropping a folder with `manifest.json` + `plugin.py` into `app/plugins/` with **zero changes to the core engine**.
 
-## Estado actual
+---
 
-- El motor se compone de `PluginLoader`, `PluginRegistry` y `PluginRunner`.
-- `main.py` funciona como un script de demostracion que instancia el motor y ejecuta el plugin `radicador_fomag`.
-- Los modelos compartidos viven en `app/schemas/plugin.py`.
-- El decorador `read_file` esta en `app/core/decorators.py` y expone el contenido del archivo dentro de `PluginContext.inputs`.
+## Architecture
 
-## Estructura principal
+```mermaid
+flowchart LR
+    Client["HTTP Client / UI / CLI"]
+    API["FastAPI Layer<br/>(main.py)"]
+    Engine["AutomationEngine"]
+    Loader["PluginLoader<br/>(manifest.json)"]
+    Registry["PluginRegistry"]
+    Runner["PluginRunner<br/>(error isolation)"]
+    Plugins["app/plugins/*<br/>(Plugin ABC)"]
 
-```text
-app/
-	core/
-	plugins/
-	schemas/
-tests/
-main.py
+    Client --> API
+    API --> Engine
+    Engine --> Loader
+    Engine --> Registry
+    Engine --> Runner
+    Loader --> Plugins
+    Runner --> Plugins
 ```
 
-## Comandos utiles
+### Documentation & ADRs
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) — Core layer responsibilities
+- [PLUGINS.md](PLUGINS.md) — Contract and guide for creating plugins
+- [DEVELOPMENT.md](DEVELOPMENT.md) — Local development workflow
+- [.github/DECISIONS.MD](.github/DECISIONS.MD) — 10 Architecture Decision Records (ADR-001 to ADR-010)
+
+---
+
+## Built-in Plugins
+
+| ID | Category | Description |
+| :--- | :--- | :--- |
+| `csv_summary` | Data | Parses CSV text or files and returns row counts, column headers, and missing-value metrics. |
+| `radicador_fomag` | RIPS | Reference plugin demonstrating `@read_file` input injection and standardized `PluginResult` output. |
+
+---
+
+## API Endpoints
+
+| Method | Path | Description |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Health check and loaded plugin count |
+| `GET` | `/plugins` | List manifests for all discovered plugins |
+| `GET` | `/plugins/{plugin_id}` | Get manifest details for a single plugin |
+| `POST` | `/plugins/{plugin_id}/execute` | Execute a plugin with JSON `inputs` and return a tracked `execution_id` |
+
+Interactive Swagger docs are served at `/`.
+
+### Example Execution
 
 ```bash
-python -m venv .venv
-pip install -r requirements.txt
-python -m unittest -v tests.test_plugin_engine
-python main.py
+curl -X POST http://localhost:8000/plugins/csv_summary/execute \
+  -H "Content-Type: application/json" \
+  -d '{"inputs": {"csv_text": "id,name,email\n1,Ana,ana@example.com\n2,Luis,\n"}}'
 ```
 
-## Notas
+---
 
-- El proyecto declara dependencias para FastAPI y Uvicorn, pero aun no expone una app HTTP en `main.py`.
-- La carga de plugins depende de `manifest.json` con un `entrypoint` en formato `module:ClassName`.
+## Getting Started
+
+### Local with `uv`
+
+```bash
+uv sync --dev
+uv run uvicorn main:app --reload
+```
+
+### With Docker
+
+```bash
+docker build -t automation-hub-back .
+docker run -p 8000:8000 automation-hub-back
+```
+
+### Lint & Tests
+
+```bash
+uv run ruff check app tests main.py
+uv run pytest -v
+```
+
+---
+
+## Author
+
+**Bayron Rosero** — Backend Engineer (Python & TypeScript)
+- Portfolio: [bayronrc.vercel.app](https://bayronrc.vercel.app)
+- LinkedIn: [linkedin.com/in/bayron](https://www.linkedin.com/in/bayron/)
+- GitHub: [@bayronrc](https://github.com/bayronrc)
