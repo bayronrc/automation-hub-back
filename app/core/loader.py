@@ -1,8 +1,8 @@
 import json
 from importlib import import_module
 from pathlib import Path
-from typing import Any
 
+from app.core.plugin import Plugin
 from app.schemas.plugin import PluginManifest, RegisteredPlugin
 
 
@@ -24,18 +24,32 @@ class PluginLoader:
                 continue
 
             manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            entrypoint = manifest_data.get("entrypoint", "")
+            if ":" not in entrypoint:
+                raise ValueError(
+                    f"Invalid entrypoint '{entrypoint}' in {manifest_path}. Expected 'module:ClassName'."
+                )
+
             manifest = PluginManifest(
                 id=manifest_data.get("id", plugin_dir.name),
                 name=manifest_data.get("name", plugin_dir.name),
                 version=manifest_data.get("version", "1.0.0"),
-                entrypoint=manifest_data.get("entrypoint", ""),
+                entrypoint=entrypoint,
+                description=manifest_data.get("description", ""),
+                author=manifest_data.get("author", ""),
+                category=manifest_data.get("category", ""),
+                inputs=manifest_data.get("inputs", []),
             )
 
-            module_name, class_name = manifest.entrypoint.split(":", 1)
+            module_name, class_name = entrypoint.split(":", 1)
             module = import_module(f"app.plugins.{plugin_dir.name}.{module_name}")
             plugin_class = getattr(module, class_name)
-            instance = plugin_class()
+            if not isinstance(plugin_class, type) or not issubclass(plugin_class, Plugin):
+                raise TypeError(
+                    f"Plugin class '{entrypoint}' in {plugin_dir.name} must inherit from Plugin."
+                )
 
+            instance = plugin_class()
             plugins.append(
                 RegisteredPlugin(
                     manifest=manifest,

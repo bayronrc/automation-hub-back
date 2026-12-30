@@ -18,6 +18,7 @@ class PluginResult:
     success: bool = True
     message: str = ""
     outputs: list[str] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -26,6 +27,10 @@ class PluginManifest:
     name: str
     version: str = "1.0.0"
     entrypoint: str = ""
+    description: str = ""
+    author: str = ""
+    category: str = ""
+    inputs: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
